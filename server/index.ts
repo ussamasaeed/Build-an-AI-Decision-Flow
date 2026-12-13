@@ -1,0 +1,12 @@
+import 'dotenv/config';
+import express from 'express';
+import cors from 'cors';
+import { serve } from 'inngest/express';
+import { inngest, healthCheck } from './inngest.js';
+const app = express();
+app.use(cors({ origin: process.env.FRONTEND_ORIGIN ?? 'http://localhost:5173' }));
+app.use(express.json({ limit: '1mb' }));
+app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'decision-flow-api' }));
+app.use('/api/inngest', serve({ client: inngest, functions: [healthCheck] }));
+const port = Number(process.env.PORT ?? 3001);
+app.listen(port, () => console.log(`Decision Flow API listening on http://localhost:${port}`));
